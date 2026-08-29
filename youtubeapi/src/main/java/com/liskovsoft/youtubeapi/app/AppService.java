@@ -6,7 +6,10 @@ import androidx.annotation.NonNull;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.youtubeapi.app.playerdata.PlayerDataExtractor;
+import com.liskovsoft.youtubeapi.app.playerdata.PlayerUrlResolver;
 import com.liskovsoft.youtubeapi.auth.V1.AuthApi;
+import com.liskovsoft.youtubeapi.common.helpers.AppClient;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -66,11 +69,26 @@ public class AppService {
      * sParams - signature used in music videos
      */
     public Pair<List<String>, List<String>> bulkSigExtract(List<String> nParams, List<String> sParams) {
-        if (Helpers.allNulls(nParams, sParams) || mAppServiceInt.getPlayerDataExtractor() == null) {
+        return bulkSigExtract(AppClient.WEB, nParams, sParams);
+    }
+
+    public Pair<List<String>, List<String>> bulkSigExtract(AppClient client, List<String> nParams, List<String> sParams) {
+        if (Helpers.allNulls(nParams, sParams)) {
             return null;
         }
 
-        return mAppServiceInt.getPlayerDataExtractor().bulkSigExtract(nParams, sParams);
+        PlayerDataExtractor playerDataExtractor = getPlayerDataExtractor(client);
+
+        if (playerDataExtractor == null) {
+            return null;
+        }
+
+        return playerDataExtractor.bulkSigExtract(nParams, sParams);
+    }
+
+    private PlayerDataExtractor getPlayerDataExtractor(AppClient client) {
+        String playerUrl = PlayerUrlResolver.resolve(mAppServiceInt.getPlayerUrl(), client);
+        return mAppServiceInt.getPlayerDataExtractor(playerUrl);
     }
 
     public List<String> extractNSig(List<String> nParams) {
